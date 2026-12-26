@@ -14,7 +14,7 @@ CREATE TYPE public.contribution_status AS ENUM (
 -- ============================================================================
 CREATE TABLE public.site_settings (
   id INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  couple_names TEXT NOT NULL DEFAULT 'Helena & Gabriel',
+  couple_names TEXT NOT NULL DEFAULT 'Andreyna & Lucas',
   wedding_date DATE,
   welcome_message TEXT NOT NULL DEFAULT 'Sua presença é o nosso maior presente. Caso deseje nos presentear, preparamos esta lista com muito carinho para o início da nossa nova história.',
 

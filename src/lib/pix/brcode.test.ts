@@ -94,7 +94,7 @@ describe("Motor Pix EMV / BR Code", () => {
     it("formata valores inteiros e decimais com exatamente 2 casas no campo 54", () => {
       const brcodeInt = generatePixBrCode({
         pixKey: "casal@exemplo.com",
-        receiverName: "Helena & Gabriel",
+        receiverName: "Andreyna & Lucas",
         receiverCity: "São Paulo",
         amount: 250,
       });
@@ -102,7 +102,7 @@ describe("Motor Pix EMV / BR Code", () => {
 
       const brcodeCents = generatePixBrCode({
         pixKey: "casal@exemplo.com",
-        receiverName: "Helena & Gabriel",
+        receiverName: "Andreyna & Lucas",
         receiverCity: "São Paulo",
         amount: 49.9,
       });
@@ -110,7 +110,7 @@ describe("Motor Pix EMV / BR Code", () => {
 
       const brcodeRounding = generatePixBrCode({
         pixKey: "casal@exemplo.com",
-        receiverName: "Helena & Gabriel",
+        receiverName: "Andreyna & Lucas",
         receiverCity: "São Paulo",
         amount: 1234.567,
       });

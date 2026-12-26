@@ -191,6 +191,55 @@ export function resolveThemeConfig(raw?: unknown): ThemeConfig {
   };
 }
 
+export function resolveHeroConfig(raw?: unknown): HeroConfig {
+  if (!isRecord(raw)) {
+    return DEFAULT_HERO_CONFIG;
+  }
+
+  const mode: HeroConfig["mode"] =
+    raw.mode === "banner"
+      ? "banner"
+      : raw.mode === "carousel"
+        ? "carousel"
+        : DEFAULT_HERO_CONFIG.mode;
+
+  const eyebrow = readString(raw.eyebrow, DEFAULT_HERO_CONFIG.eyebrow);
+  const italicSubtitle = readString(
+    raw.italicSubtitle,
+    DEFAULT_HERO_CONFIG.italicSubtitle
+  );
+
+  const rawAutoplay = Number(raw.autoplayMs);
+  const autoplayMs =
+    Number.isFinite(rawAutoplay) && rawAutoplay >= 2000
+      ? Math.round(rawAutoplay)
+      : DEFAULT_HERO_CONFIG.autoplayMs;
+
+  const parsedImages: HeroImage[] = [];
+  if (Array.isArray(raw.images)) {
+    for (const item of raw.images) {
+      if (!isRecord(item)) continue;
+      const url = typeof item.url === "string" ? item.url.trim() : "";
+      if (!url) continue;
+      const alt = readString(item.alt, "Foto editorial do casal");
+      const caption =
+        typeof item.caption === "string" && item.caption.trim().length > 0
+          ? item.caption.trim()
+          : undefined;
+      parsedImages.push({ url, alt, caption });
+    }
+  }
+
+  return {
+    mode,
+    eyebrow,
+    italicSubtitle,
+    autoplayMs,
+    images:
+      parsedImages.length > 0 ? parsedImages : DEFAULT_HERO_CONFIG.images,
+  };
+}
+
 export type ThemeCssVariables = CSSProperties & Record<`--${string}`, string>;
 
 export function themeConfigToCssVariables(raw?: unknown): ThemeCssVariables {
