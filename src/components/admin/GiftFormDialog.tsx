@@ -327,7 +327,7 @@ export function GiftFormDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+        <form onSubmit={handleSubmit} className="min-w-0 space-y-5" noValidate>
           {formError ? (
             <div
               role="alert"
@@ -641,7 +641,7 @@ export function GiftFormDialog({
             ) : null}
 
             {trimmedImageUrl ? (
-              <div className="flex items-center gap-3 rounded-md border border-border bg-secondary/40 p-2.5">
+              <div className="flex min-w-0 items-center gap-3 overflow-hidden rounded-md border border-border bg-secondary/40 p-2.5">
                 {previewFailed ? (
                   <div className="flex size-20 shrink-0 flex-col items-center justify-center rounded-sm border border-border bg-background text-muted-foreground">
                     <ImageOff className="size-5" />
