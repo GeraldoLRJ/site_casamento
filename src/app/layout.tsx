@@ -67,8 +67,12 @@ export default async function RootLayout({
       lang="pt-BR"
       className={`${cormorantGaramond.variable} ${plusJakartaSans.variable}`}
       style={themeStyle}
+      suppressHydrationWarning
     >
-      <body className="min-h-screen bg-background text-foreground font-sans antialiased">
+      <body
+        suppressHydrationWarning
+        className="min-h-screen bg-background text-foreground font-sans antialiased"
+      >
         {children}
       </body>
     </html>
