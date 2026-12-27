@@ -2,7 +2,15 @@
 
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { AlertCircle, Loader2, X } from "lucide-react";
+import {
+  AlertCircle,
+  Check,
+  ExternalLink,
+  Loader2,
+  QrCode,
+  ShoppingBag,
+  X,
+} from "lucide-react";
 import { submitContribution } from "@/actions/contributions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,11 +19,13 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   formatCurrencyBRL,
   formatCurrencyInputValue,
+  getSafeHttpUrl,
   parseCurrencyInput,
 } from "@/lib/formatters";
 import {
   computeGiftProgress,
   roundCurrency,
+  type ContributionMethod,
   type ContributionMode,
   type PublicGift,
   type SubmitContributionResult,
@@ -73,6 +83,8 @@ export function ContributionModal({
   const [guestName, setGuestName] = React.useState("");
   const [guestMessage, setGuestMessage] = React.useState("");
   const [amountInput, setAmountInput] = React.useState("");
+  const [paymentMethod, setPaymentMethod] =
+    React.useState<ContributionMethod>("pix");
   const [fieldErrors, setFieldErrors] = React.useState<Record<string, string>>(
     {}
   );
@@ -87,6 +99,15 @@ export function ContributionModal({
       ? Math.min(roundCurrency(Math.max(1, minPartialAmount)), remaining)
       : 0;
   const isFixedAmount = mode === "full" || mode === "complete";
+  const safeStoreUrl = getSafeHttpUrl(gift?.store_url);
+  const canBuyAtStore =
+    mode === "full" &&
+    Boolean(safeStoreUrl) &&
+    (progress ? !progress.hasPartial && !progress.isCompleted : false);
+  const activeMethod: ContributionMethod = canBuyAtStore
+    ? paymentMethod
+    : "pix";
+  const isStorePurchase = activeMethod === "store_purchase";
 
   const quickAmounts = React.useMemo(
     () =>
@@ -109,6 +130,7 @@ export function ContributionModal({
     if (open && giftId) {
       setFieldErrors({});
       setServerError(null);
+      setPaymentMethod("pix");
       setAmountInput(
         isFixedAmount
           ? formatCurrencyInputValue(remaining)
@@ -175,6 +197,7 @@ export function ContributionModal({
         guestName: trimmedName,
         guestMessage: guestMessage.trim() || undefined,
         amount: amountValue,
+        paymentMethod: activeMethod,
       });
 
       if (!result.ok) {
@@ -276,8 +299,95 @@ export function ContributionModal({
               </div>
             ) : null}
 
-            {/* Valor da contribuição */}
-            {isFixedAmount ? (
+            {/* Seletor de forma de presentear quando o item possui link de loja */}
+            {canBuyAtStore ? (
+              <div className="space-y-2">
+                <p className="text-xs font-medium text-muted-foreground">
+                  Como prefere presentear?
+                </p>
+                <div
+                  role="group"
+                  aria-label="Forma de presentear"
+                  className="grid grid-cols-2 gap-2.5"
+                >
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    aria-pressed={activeMethod === "pix"}
+                    onClick={() => {
+                      setPaymentMethod("pix");
+                      setServerError(null);
+                    }}
+                    className={cn(
+                      "flex cursor-pointer flex-col items-start gap-1 rounded-md border p-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none disabled:opacity-50",
+                      activeMethod === "pix"
+                        ? "border-primary bg-card text-foreground ring-1 ring-primary"
+                        : "border-border bg-background text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                    )}
+                  >
+                    <span className="inline-flex items-center gap-1.5 text-sm font-medium">
+                      <QrCode className="size-4 shrink-0" />
+                      Enviar via Pix
+                    </span>
+                    <span className="text-[11px] leading-snug text-muted-foreground">
+                      Transferir o valor integral
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    aria-pressed={activeMethod === "store_purchase"}
+                    onClick={() => {
+                      setPaymentMethod("store_purchase");
+                      setServerError(null);
+                    }}
+                    className={cn(
+                      "flex cursor-pointer flex-col items-start gap-1 rounded-md border p-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none disabled:opacity-50",
+                      activeMethod === "store_purchase"
+                        ? "border-primary bg-card text-foreground ring-1 ring-primary"
+                        : "border-border bg-background text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                    )}
+                  >
+                    <span className="inline-flex items-center gap-1.5 text-sm font-medium">
+                      <ShoppingBag className="size-4 shrink-0" />
+                      Comprar na loja
+                    </span>
+                    <span className="text-[11px] leading-snug text-muted-foreground">
+                      Abrir link e marcar presenteado
+                    </span>
+                  </button>
+                </div>
+              </div>
+            ) : null}
+
+            {/* Valor da contribuição ou card de compra na loja */}
+            {isStorePurchase && safeStoreUrl ? (
+              <div className="space-y-3 rounded-md border border-border bg-card p-4">
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="text-[11px] font-medium tracking-[0.16em] text-muted-foreground uppercase">
+                    Compra direta na loja
+                  </p>
+                  <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                    Ref. {formatCurrencyBRL(remaining)}
+                  </span>
+                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Acesse a loja pelo link abaixo para realizar a compra. Depois,
+                  volte aqui e confirme para marcar o item como presenteado na
+                  lista.
+                </p>
+                <a
+                  href={safeStoreUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-sm border border-primary/25 bg-background px-4 text-sm font-medium text-foreground transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+                >
+                  Abrir link na loja
+                  <ExternalLink className="size-3.5" />
+                </a>
+              </div>
+            ) : isFixedAmount ? (
               <div className="rounded-md border border-border bg-card px-4 py-3.5">
                 <p className="text-[11px] font-medium tracking-[0.16em] text-muted-foreground uppercase">
                   Valor {mode === "full" ? "integral do presente" : "restante para concluir"}
@@ -432,7 +542,14 @@ export function ContributionModal({
                 {isPending ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />
-                    Gerando QR Code Pix...
+                    {isStorePurchase
+                      ? "Registrando presente..."
+                      : "Gerando QR Code Pix..."}
+                  </>
+                ) : isStorePurchase ? (
+                  <>
+                    <Check className="size-4" />
+                    Marcar como &ldquo;Presentiei&rdquo;
                   </>
                 ) : Number.isFinite(parsedCurrentAmount) &&
                   parsedCurrentAmount > 0 ? (
@@ -442,8 +559,9 @@ export function ContributionModal({
                 )}
               </Button>
               <p className="text-center text-[11px] leading-relaxed text-muted-foreground">
-                Na próxima tela exibiremos o QR Code e o código Pix Copia e Cola
-                para concluir direto no app do seu banco.
+                {isStorePurchase
+                  ? "Ao confirmar, este item será marcado como concluído na lista de presentes."
+                  : "Na próxima tela exibiremos o QR Code e o código Pix Copia e Cola para concluir direto no app do seu banco."}
               </p>
             </div>
           </form>

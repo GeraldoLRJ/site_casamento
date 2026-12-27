@@ -92,3 +92,21 @@ export function formatCurrencyInputValue(value: number): string {
   if (!Number.isFinite(value)) return "";
   return value.toFixed(2).replace(".", ",");
 }
+
+/**
+ * Valida e normaliza uma URL externa permitindo apenas protocolos HTTP/HTTPS.
+ */
+export function getSafeHttpUrl(rawUrl: string | null | undefined): string | null {
+  if (!rawUrl) return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}

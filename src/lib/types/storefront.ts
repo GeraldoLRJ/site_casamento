@@ -14,23 +14,37 @@ export type GiftFilterValue = "all" | "available" | "completed";
 
 export type ContributionMode = "full" | "complete" | "partial";
 
+export type ContributionMethod = "pix" | "store_purchase";
+
 export interface SubmitContributionInput {
   giftId: string;
   guestName: string;
   guestMessage?: string;
   amount: number;
+  paymentMethod?: ContributionMethod;
 }
 
-export interface SubmitContributionResult {
-  contributionId: string;
-  giftId: string;
-  giftTitle: string;
-  guestName: string;
-  amount: number;
-  brCode: string;
-  receiverName: string;
-  receiverCity: string;
-}
+export type SubmitContributionResult =
+  | {
+      paymentMethod: "pix";
+      contributionId: string;
+      giftId: string;
+      giftTitle: string;
+      guestName: string;
+      amount: number;
+      brCode: string;
+      receiverName: string;
+      receiverCity: string;
+    }
+  | {
+      paymentMethod: "store_purchase";
+      contributionId: string;
+      giftId: string;
+      giftTitle: string;
+      guestName: string;
+      amount: number;
+      storeUrl: string | null;
+    };
 
 export interface GiftProgress {
   target: number;

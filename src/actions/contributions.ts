@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getSafeHttpUrl } from "@/lib/formatters";
 import { generatePixBrCode } from "@/lib/pix/brcode";
 import { requireAdminUser } from "@/lib/supabase/admin-auth";
 import { createClient } from "@/lib/supabase/server";
@@ -50,7 +51,8 @@ export async function submitContribution(
     };
   }
 
-  const { giftId, guestName, guestMessage, amount } = parsed.data;
+  const { giftId, guestName, guestMessage, amount, paymentMethod } =
+    parsed.data;
 
   try {
     const supabase = await createClient();
@@ -62,6 +64,7 @@ export async function submitContribution(
         p_guest_name: guestName,
         p_guest_message: guestMessage || null,
         p_amount: amount,
+        p_payment_method: paymentMethod,
       }
     );
 
@@ -96,6 +99,36 @@ export async function submitContribution(
         error:
           "Não foi possível confirmar o registro da contribuição. Atualize a página e tente novamente.",
         code: "MISSING_CONTRIBUTION_ID",
+      };
+    }
+
+    if (paymentMethod === "store_purchase") {
+      const { data: giftData } = await supabase
+        .from("gifts")
+        .select("title, target_amount, store_url")
+        .eq("id", giftId)
+        .maybeSingle();
+
+      const parsedTarget = Number(giftData?.target_amount);
+      const confirmedAmount =
+        Number.isFinite(parsedTarget) && parsedTarget > 0
+          ? parsedTarget
+          : amount;
+
+      revalidateContributionPaths();
+
+      return {
+        ok: true,
+        data: {
+          paymentMethod: "store_purchase",
+          contributionId,
+          giftId,
+          giftTitle: giftData?.title ?? "Presente",
+          guestName,
+          amount: confirmedAmount,
+          storeUrl: getSafeHttpUrl(giftData?.store_url),
+        },
+        message: "Presente registrado com sucesso!",
       };
     }
 
@@ -137,6 +170,7 @@ export async function submitContribution(
     return {
       ok: true,
       data: {
+        paymentMethod: "pix",
         contributionId,
         giftId,
         giftTitle: pixData.gift_title,

@@ -23,6 +23,7 @@ export const submitContributionSchema = z.object({
     .positive("O valor da contribuição deve ser maior que zero.")
     .max(1000000, "Valor acima do limite permitido.")
     .transform((value) => Math.round(value * 100) / 100),
+  paymentMethod: z.enum(["pix", "store_purchase"]).default("pix"),
 });
 
 export type SubmitContributionSchemaInput = z.input<

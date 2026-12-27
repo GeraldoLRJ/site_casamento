@@ -44,6 +44,7 @@ import type {
   ContributionAdmin,
   ContributionStatus,
 } from "@/lib/types/admin";
+import type { ContributionMethod } from "@/lib/types/storefront";
 import { cn } from "@/lib/utils";
 
 type StatusFilter = "all" | "active" | "cancelled";
@@ -73,6 +74,13 @@ function getStatusBadge(status: ContributionStatus) {
   }
 }
 
+function getMethodBadge(method: ContributionMethod) {
+  if (method === "store_purchase") {
+    return <Badge variant="secondary">Loja</Badge>;
+  }
+  return <Badge variant="outline">Pix</Badge>;
+}
+
 export function ContributionsTable({
   initialContributions,
 }: ContributionsTableProps) {
@@ -87,6 +95,9 @@ export function ContributionsTable({
 
   const summary = useMemo(() => {
     let totalRaised = 0;
+    let pixRaised = 0;
+    let storeCount = 0;
+    let storeValue = 0;
     let activeCount = 0;
     let confirmedCount = 0;
     let cancelledCount = 0;
@@ -98,6 +109,12 @@ export function ContributionsTable({
         cancelledTotal += item.amount;
       } else {
         totalRaised += item.amount;
+        if (item.payment_method === "store_purchase") {
+          storeCount += 1;
+          storeValue += item.amount;
+        } else {
+          pixRaised += item.amount;
+        }
         if (item.status === "confirmed") {
           confirmedCount += 1;
         } else {
@@ -108,6 +125,9 @@ export function ContributionsTable({
 
     return {
       totalRaised,
+      pixRaised,
+      storeCount,
+      storeValue,
       validCount: activeCount + confirmedCount,
       activeCount,
       confirmedCount,
@@ -186,13 +206,15 @@ export function ContributionsTable({
         <Card>
           <CardContent className="p-5 sm:p-6">
             <p className="text-[11px] font-medium tracking-[0.16em] text-muted-foreground uppercase">
-              Total arrecadado
+              Total arrecadado (Pix)
             </p>
             <p className="mt-2 font-[family-name:var(--font-heading)] text-3xl leading-none font-medium tracking-tight text-foreground tabular-nums">
-              {formatCurrencyBRL(summary.totalRaised)}
+              {formatCurrencyBRL(summary.pixRaised)}
             </p>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Contribuições ativas e confirmadas
+            <p className="mt-2 text-xs text-muted-foreground tabular-nums">
+              {summary.storeCount > 0
+                ? `+ ${summary.storeCount} presente${summary.storeCount === 1 ? "" : "s"} via loja (${formatCurrencyBRL(summary.storeValue)})`
+                : "Contribuições Pix ativas e confirmadas"}
             </p>
           </CardContent>
         </Card>
@@ -402,16 +424,19 @@ export function ContributionsTable({
                       </TableCell>
 
                       <TableCell className="align-top text-right whitespace-nowrap">
-                        <span
-                          className={cn(
-                            "font-medium tabular-nums",
-                            isCancelled
-                              ? "text-muted-foreground line-through"
-                              : "text-foreground"
-                          )}
-                        >
-                          {formatCurrencyBRL(item.amount)}
-                        </span>
+                        <div className="flex flex-col items-end gap-1">
+                          <span
+                            className={cn(
+                              "font-medium tabular-nums",
+                              isCancelled
+                                ? "text-muted-foreground line-through"
+                                : "text-foreground"
+                            )}
+                          >
+                            {formatCurrencyBRL(item.amount)}
+                          </span>
+                          {getMethodBadge(item.payment_method)}
+                        </div>
                       </TableCell>
 
                       <TableCell className="align-top whitespace-nowrap text-muted-foreground tabular-nums">
@@ -426,7 +451,10 @@ export function ContributionsTable({
                       </TableCell>
 
                       <TableCell className="align-top">
+                        <div className="flex shrink-0 items-center gap-1.5">
+                        {getMethodBadge(item.payment_method)}
                         {getStatusBadge(item.status)}
+                      </div>
                       </TableCell>
 
                       <TableCell className="align-top text-right">
@@ -498,7 +526,10 @@ export function ContributionsTable({
                           ) : null}
                         </div>
                       </div>
-                      {getStatusBadge(item.status)}
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {getMethodBadge(item.payment_method)}
+                        {getStatusBadge(item.status)}
+                      </div>
                     </div>
 
                     {item.guest_message ? (

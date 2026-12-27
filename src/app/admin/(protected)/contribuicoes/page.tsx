@@ -7,6 +7,7 @@ import type {
   ContributionAdmin,
   ContributionStatus,
 } from "@/lib/types/admin";
+import type { ContributionMethod } from "@/lib/types/storefront";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,7 @@ interface RawContributionRow {
   guest_message: string | null;
   amount: number | string;
   status: ContributionStatus;
+  payment_method: ContributionMethod | null;
   created_at: string;
   cancelled_at: string | null;
   gift: RawGiftRelation | RawGiftRelation[] | null;
@@ -41,7 +43,7 @@ export default async function AdminContributionsPage() {
     const { data, error } = await auth.supabase
       .from("contributions")
       .select(
-        "id, gift_id, guest_name, guest_message, amount, status, created_at, cancelled_at, gift:gifts(id, title, is_published)"
+        "id, gift_id, guest_name, guest_message, amount, status, payment_method, created_at, cancelled_at, gift:gifts(id, title, is_published)"
       )
       .order("created_at", { ascending: false });
 
@@ -57,6 +59,7 @@ export default async function AdminContributionsPage() {
         guest_message: row.guest_message,
         amount: Number(row.amount),
         status: row.status,
+        payment_method: row.payment_method ?? "pix",
         created_at: row.created_at,
         cancelled_at: row.cancelled_at,
         gift: Array.isArray(row.gift) ? (row.gift[0] ?? null) : (row.gift ?? null),
@@ -77,10 +80,10 @@ export default async function AdminContributionsPage() {
           Contribuições
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Acompanhe as contribuições Pix enviadas pelos convidados, leia as
-          mensagens deixadas ao casal e, se necessário, cancele ou exclua um
-          registro para restaurar automaticamente o saldo disponível do
-          presente.
+          Acompanhe as contribuições Pix e os presentes comprados pela loja
+          registrados pelos convidados, leia as mensagens deixadas ao casal e,
+          se necessário, cancele ou exclua um registro para restaurar
+          automaticamente o saldo disponível do presente.
         </p>
       </div>
 

@@ -1,3 +1,5 @@
+import type { ContributionMethod } from "@/lib/types/storefront";
+
 export type ContributionStatus = "active" | "confirmed" | "cancelled";
 
 export interface SiteSettingsAdmin {
@@ -34,6 +36,7 @@ export interface ContributionAdmin {
   guest_message: string | null;
   amount: number;
   status: ContributionStatus;
+  payment_method: ContributionMethod;
   created_at: string;
   cancelled_at: string | null;
   gift: {

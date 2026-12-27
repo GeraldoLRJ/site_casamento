@@ -3,7 +3,7 @@
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { QRCodeSVG } from "qrcode.react";
-import { Check, Copy, Heart, X } from "lucide-react";
+import { Check, Copy, ExternalLink, Heart, ShoppingBag, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -46,7 +46,7 @@ export function PixThankYouModal({
   }, []);
 
   async function handleCopy() {
-    if (!data?.brCode) return;
+    if (!data || data.paymentMethod !== "pix" || !data.brCode) return;
     setCopyError(null);
 
     let success = false;
@@ -114,7 +114,63 @@ export function PixThankYouModal({
           </DialogPrimitive.Close>
 
           {data ? (
-            <div className="space-y-5">
+            data.paymentMethod === "store_purchase" ? (
+              <div className="space-y-5">
+                {/* Cabeçalho de agradecimento para compra na loja */}
+                <div className="space-y-2 pr-6 text-center sm:pr-0">
+                  <div className="mx-auto flex size-10 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                    <Heart className="size-4 fill-current/15 stroke-[1.5]" />
+                  </div>
+                  <p className="text-[11px] font-medium tracking-[0.2em] text-muted-foreground uppercase">
+                    Presente Registrado
+                  </p>
+                  <DialogPrimitive.Title className="font-[family-name:var(--font-heading)] text-3xl leading-tight font-medium tracking-tight text-foreground">
+                    Muito obrigado, {data.guestName}!
+                  </DialogPrimitive.Title>
+                  <DialogPrimitive.Description className="mx-auto max-w-sm text-sm leading-relaxed text-muted-foreground">
+                    Registramos que você presenteou {coupleNames} com{" "}
+                    <span className="font-medium text-foreground">
+                      {data.giftTitle}
+                    </span>{" "}
+                    pela loja. O item já foi marcado como concluído na lista.
+                  </DialogPrimitive.Description>
+                </div>
+
+                <div className="space-y-3 rounded-md border border-border bg-card p-4 text-center">
+                  <div className="inline-flex items-center gap-1.5 rounded-sm border border-border/80 bg-accent px-2.5 py-1 text-[11px] font-medium tracking-[0.08em] text-accent-foreground uppercase">
+                    <ShoppingBag className="size-3" />
+                    Presenteado pela loja
+                  </div>
+                  <p className="text-sm font-medium text-foreground">
+                    {data.giftTitle}
+                  </p>
+                  {data.storeUrl ? (
+                    <a
+                      href={data.storeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground/80 underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
+                    >
+                      Abrir link da loja novamente
+                      <ExternalLink className="size-3" />
+                    </a>
+                  ) : null}
+                </div>
+
+                <div className="border-t border-border pt-4">
+                  <Button
+                    type="button"
+                    variant="default"
+                    size="lg"
+                    className="h-11 w-full"
+                    onClick={() => onOpenChange(false)}
+                  >
+                    Voltar para a lista
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-5">
               {/* Cabeçalho de agradecimento editorial */}
               <div className="space-y-2 pr-6 text-center sm:pr-0">
                 <div className="mx-auto flex size-10 items-center justify-center rounded-full bg-accent text-accent-foreground">
@@ -214,6 +270,7 @@ export function PixThankYouModal({
                 </Button>
               </div>
             </div>
+            )
           ) : null}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>

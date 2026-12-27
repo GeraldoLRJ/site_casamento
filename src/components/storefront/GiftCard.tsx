@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Check, ExternalLink, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { formatCurrencyBRL } from "@/lib/formatters";
+import { formatCurrencyBRL, getSafeHttpUrl } from "@/lib/formatters";
 import {
   computeGiftProgress,
   roundCurrency,
@@ -17,21 +17,6 @@ interface GiftCardProps {
   minPartialAmount: number;
   isPixConfigured: boolean;
   onSelectAction: (gift: PublicGift, mode: ContributionMode) => void;
-}
-
-function getSafeHttpUrl(rawUrl: string | null): string | null {
-  if (!rawUrl) return null;
-  const trimmed = rawUrl.trim();
-  if (!trimmed) return null;
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
-      return parsed.toString();
-    }
-    return null;
-  } catch {
-    return null;
-  }
 }
 
 export function GiftCard({
